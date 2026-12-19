@@ -13,7 +13,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import {
   auth,
@@ -119,7 +119,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     } catch (err) {
       if (isFunctionsOfflineError(err) || useEmulators || !isFirebaseConfigured) {
-        // Fallback when Functions emulator is offline: check Firestore `users/{uid}` or local-admin email
+        const userEmail = (user.email || '').toLowerCase().trim();
+
+        // Fallback when Functions emulator/backend is offline:
+        // 1. Check Firestore `users/{uid}`
         try {
           const userSnap = await getDoc(doc(db, 'users', user.uid));
           if (userSnap.exists()) {
@@ -130,11 +133,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           }
         } catch {
-          // Firestore may also be offline; continue to local-admin check
+          // Firestore may be offline or rules may deny until profile exists
         }
 
+        // 2. Check Firestore `staff` collection by verified email
+        if (userEmail) {
+          try {
+            const staffSnap = await getDocs(
+              query(collection(db, 'staff'), where('email', '==', userEmail), limit(1))
+            );
+            if (!staffSnap.empty) {
+              const staffDoc = staffSnap.docs[0];
+              const staffData = staffDoc.data() as {
+                role?: UserRole;
+                active?: boolean;
+                department?: string;
+                fullName?: string;
+              };
+              if (staffData.active !== false && staffData.role) {
+                const staffProfile: UserProfile = {
+                  id: user.uid,
+                  uid: user.uid,
+                  email: userEmail,
+                  displayName: user.displayName || staffData.fullName || 'Hospital Staff',
+                  photoURL: user.photoURL || '',
+                  role: staffData.role,
+                  department: staffData.department || 'Administration',
+                  active: true,
+                  authorized: true,
+                  staffId: staffDoc.id,
+                };
+                setUserProfile(staffProfile);
+                try {
+                  await setDoc(
+                    doc(db, 'users', user.uid),
+                    { ...staffProfile, lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() },
+                    { merge: true }
+                  );
+                } catch {
+                  // Ignore write errors if Firestore rules reject client-side role write
+                }
+                return;
+              }
+            }
+          } catch {
+            // Firestore query failed or offline; continue to configured test admin check
+          }
+        }
+
+        // 3. Check configured testing admin email (VITE_TEST_ADMIN_EMAIL)
         const testAdminEmail = (import.meta.env.VITE_TEST_ADMIN_EMAIL || '').toLowerCase().trim();
-        const userEmail = (user.email || '').toLowerCase().trim();
         const allowLocalAdmin =
           (testAdminEmail && userEmail === testAdminEmail) ||
           useEmulators ||
