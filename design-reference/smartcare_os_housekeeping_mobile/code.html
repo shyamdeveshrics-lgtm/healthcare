@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartCare OS — Housekeeping Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#001551',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#0F172A',
+        'tertiary': '#0369A1',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2FE',
+        'on-tertiary-container': '#0C4A6E',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#F8FAFC',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'surface-container-high': '#CBD5E1',
+        'surface-container-highest': '#94A3B8',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#334155',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'inverse-surface': '#0F172A',
+        'inverse-on-surface': '#F8FAFC',
+        'inverse-primary': '#93C5FD',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Tinos"', 'sans-serif'],
+        'headline': ['"Tinos"', 'sans-serif'],
+        'title': ['"Tinos"', 'sans-serif'],
+        'body': ['"Tinos"', 'sans-serif'],
+        'label': ['"Tinos"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;family=Tinos:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Simplified Mobile Header (No Admin Analytics) -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cleaning_services</span>
+        </div>
+        <div>
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">My Tasks</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Maria Alvarez • Shift A</p>
+        </div>
+      </div>
+      <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums">3 Active</span>
+    </header>
+
+    <main class="flex-1 p-gutter-md flex flex-col gap-gutter-md">
+      <!-- VIEW 1: MY TASKS -->
+      <section id="view-tasks" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-label text-label-md text-on-surface-variant uppercase">Priority Queue</h2>
+          <span class="font-mono text-mono-sm text-outline tabular-nums">Updated 13:08</span>
+        </div>
+
+        <!-- Task Card 1 (Urgent) -->
+        <button type="button" onclick="openTask(&#39;ICU-204&#39;, &#39;Tower B, Floor 2 • Intensive Care&#39;, &#39;Urgent — ED Transfer&#39;, &#39;Terminal Clean (Contact Isolation)&#39;, &#39;25 min&#39;)" class="w-full text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm min-h-[48px] cursor-pointer">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-headline-md text-on-surface">ICU-204</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Urgent</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant">Tower B, Floor 2 • Terminal Clean</p>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Est. 25 min</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-md text-primary">
+              Open Task <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </div>
+        </button>
+
+        <!-- Task Card 2 (High) -->
+        <button type="button" onclick="openTask(&#39;MED-219&#39;, &#39;Tower A, Floor 2 • General Med&#39;, &#39;High Priority&#39;, &#39;Standard Discharge Clean&#39;, &#39;20 min&#39;)" class="w-full text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm min-h-[48px] cursor-pointer">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-headline-md text-on-surface">MED-219</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">High</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant">Tower A, Floor 2 • Discharge Clean</p>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Est. 20 min</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-md text-primary">
+              Open Task <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </div>
+        </button>
+
+        <!-- Task Card 3 (Standard) -->
+        <button type="button" onclick="openTask(&#39;ORT-408&#39;, &#39;Tower B, Floor 4 • Orthopedics&#39;, &#39;Standard&#39;, &#39;Standard Discharge Clean&#39;, &#39;20 min&#39;)" class="w-full text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm min-h-[48px] cursor-pointer">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-mono text-headline-md text-on-surface">ORT-408</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">Standard</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant">Tower B, Floor 4 • Discharge Clean</p>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Est. 20 min</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-md text-primary">
+              Open Task <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- VIEW 2: TASK DETAILS + START CLEANING + CLEANING CHECKLIST + SUBMIT FOR VERIFICATION -->
+      <section id="view-detail" hidden class="flex flex-col gap-gutter-md">
+        <button type="button" onclick="backToTasks()" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg py-gutter-xs w-fit cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          Back to My Tasks
+        </button>
+
+        <!-- Task Details Card -->
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+            <h2 id="detail-bed" class="font-mono text-headline-lg text-on-surface">ICU-204</h2>
+            <span id="detail-prio" class="px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Urgent — ED Transfer</span>
+          </div>
+          <dl class="flex flex-col gap-gutter-sm">
+            <div>
+              <dt class="font-label text-label-sm text-outline">Location</dt>
+              <dd id="detail-loc" class="font-body text-body-md text-on-surface">Tower B, Floor 2 • Intensive Care</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-outline">Protocol</dt>
+              <dd id="detail-proto" class="font-body text-body-md text-on-surface">Terminal Clean (Contact Isolation)</dd>
+            </div>
+            <div>
+              <dt class="font-label text-label-sm text-outline">Estimated Time</dt>
+              <dd id="detail-time" class="font-mono text-mono-md text-on-surface tabular-nums">25 min</dd>
+            </div>
+          </dl>
+
+          <button id="btn-start-clean" type="button" onclick="startCleaning()" class="w-full min-h-[48px] bg-primary text-on-primary rounded font-label text-label-lg hover:bg-on-primary-container cursor-pointer">
+            Start Cleaning
+          </button>
+        </article>
+
+        <!-- Cleaning Checklist (shown when Start Cleaning is tapped) -->
+        <article id="checklist-card" hidden class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <h3 class="font-title text-title-md text-on-surface">Cleaning Checklist</h3>
+            <span id="checklist-progress" class="font-mono text-mono-sm text-primary tabular-nums">0 / 5</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label class="flex items-center gap-gutter-md p-gutter-sm rounded border border-outline-variant min-h-[48px] cursor-pointer">
+              <input type="checkbox" onchange="updateChecklist()" class="chk-item w-5 h-5 rounded border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-md text-on-surface">1. Remove soiled linens &amp; biohazard waste</span>
+            </label>
+            <label class="flex items-center gap-gutter-md p-gutter-sm rounded border border-outline-variant min-h-[48px] cursor-pointer">
+              <input type="checkbox" onchange="updateChecklist()" class="chk-item w-5 h-5 rounded border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-md text-on-surface">2. Disinfect bed rails, IV poles &amp; monitors</span>
+            </label>
+            <label class="flex items-center gap-gutter-md p-gutter-sm rounded border border-outline-variant min-h-[48px] cursor-pointer">
+              <input type="checkbox" onchange="updateChecklist()" class="chk-item w-5 h-5 rounded border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-md text-on-surface">3. Sanitize bathroom &amp; floor</span>
+            </label>
+            <label class="flex items-center gap-gutter-md p-gutter-sm rounded border border-outline-variant min-h-[48px] cursor-pointer">
+              <input type="checkbox" onchange="updateChecklist()" class="chk-item w-5 h-5 rounded border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-md text-on-surface">4. Restock PPE, sanitizer &amp; fresh linens</span>
+            </label>
+            <label class="flex items-center gap-gutter-md p-gutter-sm rounded border border-outline-variant min-h-[48px] cursor-pointer">
+              <input type="checkbox" onchange="updateChecklist()" class="chk-item w-5 h-5 rounded border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-md text-on-surface">5. Final visual &amp; safety check</span>
+            </label>
+          </div>
+
+          <button id="btn-submit-verify" type="button" disabled onclick="submitVerification()" class="w-full min-h-[48px] bg-surface-container text-outline rounded font-label text-label-lg cursor-not-allowed">
+            Submit for Verification
+          </button>
+        </article>
+
+        <div id="verify-success" hidden class="p-gutter-md rounded-md bg-success-container text-on-success-container border border-success flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-md">Submitted! Supervisor notified for room verification.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function openTask(bed, loc, prio, proto, time) {
+      document.getElementById('detail-bed').textContent = bed;
+      document.getElementById('detail-loc').textContent = loc;
+      document.getElementById('detail-prio').textContent = prio;
+      document.getElementById('detail-proto').textContent = proto;
+      document.getElementById('detail-time').textContent = time;
+      document.getElementById('view-tasks').hidden = true;
+      document.getElementById('view-detail').hidden = false;
+      document.getElementById('btn-start-clean').hidden = false;
+      document.getElementById('checklist-card').hidden = true;
+      document.getElementById('verify-success').hidden = true;
+      document.querySelectorAll('.chk-item').forEach(c => c.checked = false);
+      updateChecklist();
+    }
+    function backToTasks() {
+      document.getElementById('view-detail').hidden = true;
+      document.getElementById('view-tasks').hidden = false;
+    }
+    function startCleaning() {
+      document.getElementById('btn-start-clean').hidden = true;
+      document.getElementById('checklist-card').hidden = false;
+    }
+    function updateChecklist() {
+      const items = document.querySelectorAll('.chk-item');
+      const checked = Array.from(items).filter(i => i.checked).length;
+      document.getElementById('checklist-progress').textContent = `${checked} / ${items.length}`;
+      const btn = document.getElementById('btn-submit-verify');
+      if (checked === items.length) {
+        btn.disabled = false;
+        btn.className = 'w-full min-h-[48px] bg-primary text-on-primary rounded font-label text-label-lg hover:bg-on-primary-container cursor-pointer';
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full min-h-[48px] bg-surface-container text-outline rounded font-label text-label-lg cursor-not-allowed';
+      }
+    }
+    function submitVerification() {
+      document.getElementById('checklist-card').hidden = true;
+      document.getElementById('verify-success').hidden = false;
+    }
+  </script>
+
+
+</body></html>

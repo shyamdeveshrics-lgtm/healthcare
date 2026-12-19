@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(roles) {
+      return isSignedIn()
+        && request.auth.token.role in roles;
+    }
+
+    function isValidImage() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidDocument() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/(jpeg|png|webp))');
+    }
+
+    // Staff profile pictures: owner or admin/manager can upload, any authenticated staff can read
+    match /staff_avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn()
+        && (request.auth.uid == userId || hasRole(['hospital_admin', 'operations_manager']))
+        && isValidImage();
+    }
+
+    // Approved hospital documents (SOPs, checklists, compliance PDFs)
+    match /hospital_documents/{docId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if hasRole(['hospital_admin', 'operations_manager'])
+        && isValidDocument();
+    }
+
+    // Operational attachments (equipment maintenance photos/reports)
+    match /operational_attachments/{entityId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager', 'housekeeping_supervisor'])
+        && isValidDocument();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartCare OS — Cleaning &amp; Turnaround</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#001551',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#0F172A',
+        'tertiary': '#0369A1',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2FE',
+        'on-tertiary-container': '#0C4A6E',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#F8FAFC',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'surface-container-high': '#CBD5E1',
+        'surface-container-highest': '#94A3B8',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#334155',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'inverse-surface': '#0F172A',
+        'inverse-on-surface': '#F8FAFC',
+        'inverse-primary': '#93C5FD',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Tinos"', 'sans-serif'],
+        'headline': ['"Tinos"', 'sans-serif'],
+        'title': ['"Tinos"', 'sans-serif'],
+        'body': ['"Tinos"', 'sans-serif'],
+        'label': ['"Tinos"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;family=Tinos:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="w-full lg:w-60 shrink-0 bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between transition-[width] duration-state-change">
+      <div>
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_hospital</span>
+            </div>
+            <div class="sidebar-label truncate">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block leading-none">SmartCare OS</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Hospital Ops</span>
+            </div>
+          </div>
+          <button id="toggle-sidebar" type="button" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-md">
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Overview</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+                  <span class="sidebar-label truncate">Dashboard</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Hospital Operations</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="../bed-management/BedManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bed</span>
+                  <span class="sidebar-label truncate">Bed Management</span>
+                </a>
+              </li>
+              <li>
+                <a href="../cleaning-turnaround/CleaningTurnaround.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+                  <span class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">cleaning_services</span>
+                    <span class="sidebar-label truncate">Cleaning &amp; Turnaround</span>
+                  </span>
+                  <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">3</span>
+                </a>
+              </li>
+              <li>
+                <a href="../resource-management/ResourceManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medical_services</span>
+                  <span class="sidebar-label truncate">Resource Management</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Intelligence</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="../dashboard/Dashboard.html#ai-insights" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">insights</span>
+                  <span class="sidebar-label truncate">AI Insights</span>
+                </a>
+              </li>
+              <li>
+                <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bar_chart</span>
+                  <span class="sidebar-label truncate">Reports &amp; Analytics</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Administration</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="#staff" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">badge</span>
+                  <span class="sidebar-label truncate">Staff Management</span>
+                </a>
+              </li>
+              <li>
+                <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+                  <span class="sidebar-label truncate">Settings</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">EV</div>
+        <div class="sidebar-label min-w-0">
+          <p class="font-label text-label-md text-on-surface truncate">Dr. Elena Vance</p>
+          <p class="font-body text-body-sm text-outline truncate">Chief Operations</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm">
+          <span class="font-body text-outline">Hospital Operations</span>
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-md text-on-surface">Cleaning &amp; Turnaround</span>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">calendar_today</span>
+            Mon, Dec 14, 2026 • 13:08
+          </span>
+          <a href="../housekeeping-mobile/HousekeepingTasks.html" class="px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-md hover:bg-surface-container-low">Mobile Staff View</a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-section">
+        <!-- LEVEL 1 — PAGE IDENTITY -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Cleaning &amp; Turnaround</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Track room sanitization across five workflow stages, assign housekeeping staff, and verify turnaround readiness.</p>
+          </div>
+          <button type="button" onclick="openTaskDrawer(&#39;CLN-905&#39;, &#39;ORT-412&#39;, &#39;Unassigned&#39;, &#39;Pending&#39;, &#39;Urgent&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-primary text-on-primary rounded border border-primary hover:bg-on-primary-container font-label text-label-lg cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Create Cleaning Task</span>
+          </button>
+        </section>
+
+        <!-- LEVEL 2 — FIVE IDENTIFIABLE STATUSES -->
+        <section aria-label="Cleaning Status Filter Cards" class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-md items-stretch">
+          <button type="button" onclick="filterTasks(&#39;Pending&#39;)" class="status-card text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs cursor-pointer">
+            <span class="font-label text-label-md text-on-surface-variant">1. Pending</span>
+            <p class="font-headline text-headline-lg text-on-surface tabular-nums">5</p>
+          </button>
+          <button type="button" onclick="filterTasks(&#39;Assigned&#39;)" class="status-card text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs cursor-pointer">
+            <span class="font-label text-label-md text-on-surface-variant">2. Assigned</span>
+            <p class="font-headline text-headline-lg text-info tabular-nums">4</p>
+          </button>
+          <button type="button" onclick="filterTasks(&#39;In Progress&#39;)" class="status-card text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs cursor-pointer">
+            <span class="font-label text-label-md text-on-surface-variant">3. In Progress</span>
+            <p class="font-headline text-headline-lg text-warning tabular-nums">6</p>
+          </button>
+          <button type="button" onclick="filterTasks(&#39;Awaiting Verification&#39;)" class="status-card text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs cursor-pointer">
+            <span class="font-label text-label-md text-on-surface-variant">4. Awaiting Verification</span>
+            <p class="font-headline text-headline-lg text-primary tabular-nums">3</p>
+          </button>
+          <button type="button" onclick="filterTasks(&#39;Completed&#39;)" class="status-card text-left bg-surface-container-lowest border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-xs cursor-pointer">
+            <span class="font-label text-label-md text-on-surface-variant">5. Completed</span>
+            <p class="font-headline text-headline-lg text-success tabular-nums">24</p>
+          </button>
+        </section>
+
+        <!-- LEVEL 3 — TASK QUEUE TABLE -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+          <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface">Active Turnaround Queue</h2>
+              <button type="button" onclick="filterTasks(&#39;All&#39;)" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-sm hover:bg-surface-container cursor-pointer">Show All</button>
+            </div>
+            <span id="task-filter-label" class="font-body text-body-sm text-on-surface-variant">Showing all 5 workflow stages</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant sticky top-0 z-10">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Bed ID</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Employee</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Priority</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Workflow Status</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Est. Completion</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="cleaning-table-body" class="divide-y divide-outline-variant">
+                <tr data-status="Pending" onclick="openTaskDrawer(&#39;CLN-905&#39;, &#39;ORT-412&#39;, &#39;Unassigned&#39;, &#39;Pending&#39;, &#39;Urgent&#39;)" class="hover:bg-surface-container-low cursor-pointer">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">ORT-412</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-outline">Unassigned</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Urgent</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">Pending</span></td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">13:35 (25m)</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><button type="button" class="text-primary font-label text-label-md hover:underline cursor-pointer">Assign Cleaner</button></td>
+                </tr>
+                <tr data-status="Assigned" onclick="openTaskDrawer(&#39;CLN-904&#39;, &#39;MED-219&#39;, &#39;D. Okafor&#39;, &#39;Assigned&#39;, &#39;High&#39;)" class="hover:bg-surface-container-low cursor-pointer">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">MED-219</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Devon Okafor</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">High</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-sm">Assigned</span></td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">13:30 (22m)</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><button type="button" class="text-on-surface font-label text-label-md hover:underline cursor-pointer">View</button></td>
+                </tr>
+                <tr data-status="In Progress" onclick="openTaskDrawer(&#39;CLN-901&#39;, &#39;ICU-204&#39;, &#39;M. Alvarez&#39;, &#39;In Progress&#39;, &#39;Urgent&#39;)" class="hover:bg-surface-container-low cursor-pointer">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">ICU-204</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Maria Alvarez</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Urgent</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">In Progress</span></td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-error tabular-nums">13:15 (Overdue)</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><button type="button" class="text-on-surface font-label text-label-md hover:underline cursor-pointer">Track</button></td>
+                </tr>
+                <tr data-status="Awaiting Verification" onclick="openTaskDrawer(&#39;CLN-898&#39;, &#39;CAR-308&#39;, &#39;L. Chen&#39;, &#39;Awaiting Verification&#39;, &#39;Standard&#39;)" class="hover:bg-surface-container-low cursor-pointer">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">CAR-308</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Lin Chen</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">Standard</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm">Awaiting Verification</span></td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">13:05 (Ready)</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><button type="button" class="text-primary font-label text-label-md hover:underline cursor-pointer">Verify Room</button></td>
+                </tr>
+                <tr data-status="Completed" onclick="openTaskDrawer(&#39;CLN-895&#39;, &#39;ICU-108&#39;, &#39;M. Alvarez&#39;, &#39;Completed&#39;, &#39;Urgent&#39;)" class="hover:bg-surface-container-low cursor-pointer">
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">ICU-108</td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Maria Alvarez</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Urgent</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Completed</span></td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-success tabular-nums">12:58 (Done)</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><button type="button" class="text-on-surface font-label text-label-md hover:underline cursor-pointer">Audit Log</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Step-by-Step Cleaning Workflow Verification Drawer -->
+  <div id="task-drawer" hidden class="fixed inset-0 z-40 flex justify-end bg-inverse-surface/40">
+    <div class="w-full max-w-md bg-surface-container-lowest min-h-[1024px] border-l border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+          <div>
+            <h2 id="task-drawer-bed" class="font-mono text-headline-md text-on-surface">CAR-308</h2>
+            <p id="task-drawer-meta" class="font-body text-body-sm text-on-surface-variant">Task CLN-898 • Lin Chen</p>
+          </div>
+          <button type="button" onclick="closeTaskDrawer()" aria-label="Close task panel" class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-md text-on-surface">Step-by-Step Turnaround Workflow</h3>
+          <ol class="flex flex-col gap-gutter-sm">
+            <li class="p-gutter-sm rounded border border-outline-variant bg-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface">1. PPE &amp; Room Isolation Prep</span>
+              <span class="font-label text-label-sm text-success">Done</span>
+            </li>
+            <li class="p-gutter-sm rounded border border-outline-variant bg-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface">2. High-Touch Surface Disinfection</span>
+              <span class="font-label text-label-sm text-success">Done</span>
+            </li>
+            <li class="p-gutter-sm rounded border border-outline-variant bg-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface">3. Linen Strip &amp; Biohazard Disposal</span>
+              <span class="font-label text-label-sm text-success">Done</span>
+            </li>
+            <li class="p-gutter-sm rounded border border-outline-variant bg-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-on-surface">4. Restock &amp; Final Visual Check</span>
+              <span class="font-label text-label-sm text-success">Done</span>
+            </li>
+            <li class="p-gutter-sm rounded border border-primary bg-primary-container/30 flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface">5. Supervisor Verification</span>
+              <span id="task-drawer-status" class="font-label text-label-sm text-primary">Awaiting</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeTaskDrawer()" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg hover:bg-surface-container-low cursor-pointer">Close</button>
+        <button type="button" onclick="closeTaskDrawer()" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container cursor-pointer">Verify &amp; Mark Available</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('toggle-sidebar');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const isCollapsed = sidebar.classList.contains('lg:w-[72px]');
+        sidebar.classList.toggle('lg:w-[72px]', !isCollapsed);
+        sidebar.classList.toggle('lg:w-60', isCollapsed);
+        document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('lg:hidden', !isCollapsed));
+      });
+    }
+
+    function filterTasks(status) {
+      const rows = document.querySelectorAll('#cleaning-table-body tr');
+      let count = 0;
+      rows.forEach(r => {
+        const show = status === 'All' || r.dataset.status === status;
+        r.hidden = !show;
+        if (show) count++;
+      });
+      document.getElementById('task-filter-label').textContent = status === 'All'
+        ? 'Showing all 5 workflow stages'
+        : `Filtered by: ${status} (${count})`;
+    }
+
+    function openTaskDrawer(id, bed, emp, status, prio) {
+      document.getElementById('task-drawer-bed').textContent = `${bed} (${prio})`;
+      document.getElementById('task-drawer-meta').textContent = `Task ${id} • ${emp}`;
+      document.getElementById('task-drawer-status').textContent = status;
+      document.getElementById('task-drawer').hidden = false;
+    }
+    function closeTaskDrawer() {
+      document.getElementById('task-drawer').hidden = true;
+    }
+  </script>
+
+
+</body></html>

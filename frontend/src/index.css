@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #F8FAFC;
+    color: #0B1C30;
+    font-family: "Tinos", Georgia, serif;
+  }
+
+  /* Native modal dialog top-layer scroll containment (Modern Web Guidance) */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background-color: rgba(15, 23, 42, 0.45);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

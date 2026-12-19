@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartCare OS — Resource Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#001551',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#0F172A',
+        'tertiary': '#0369A1',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2FE',
+        'on-tertiary-container': '#0C4A6E',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#F8FAFC',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'surface-container-high': '#CBD5E1',
+        'surface-container-highest': '#94A3B8',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#334155',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'inverse-surface': '#0F172A',
+        'inverse-on-surface': '#F8FAFC',
+        'inverse-primary': '#93C5FD',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Tinos"', 'sans-serif'],
+        'headline': ['"Tinos"', 'sans-serif'],
+        'title': ['"Tinos"', 'sans-serif'],
+        'body': ['"Tinos"', 'sans-serif'],
+        'label': ['"Tinos"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;family=Tinos:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="w-full lg:w-60 shrink-0 bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between transition-[width] duration-state-change">
+      <div>
+        <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_hospital</span>
+            </div>
+            <div class="sidebar-label truncate">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block leading-none">SmartCare OS</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Hospital Ops</span>
+            </div>
+          </div>
+          <button id="toggle-sidebar" type="button" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-gutter-sm flex flex-col gap-gutter-md">
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Overview</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+                  <span class="sidebar-label truncate">Dashboard</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Hospital Operations</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="../bed-management/BedManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bed</span>
+                  <span class="sidebar-label truncate">Bed Management</span>
+                </a>
+              </li>
+              <li>
+                <a href="../cleaning-turnaround/CleaningTurnaround.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">cleaning_services</span>
+                    <span class="sidebar-label truncate">Cleaning &amp; Turnaround</span>
+                  </span>
+                  <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">3</span>
+                </a>
+              </li>
+              <li>
+                <a href="../resource-management/ResourceManagement.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">medical_services</span>
+                  <span class="sidebar-label truncate">Resource Management</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Intelligence</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="../dashboard/Dashboard.html#ai-insights" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">insights</span>
+                  <span class="sidebar-label truncate">AI Insights</span>
+                </a>
+              </li>
+              <li>
+                <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bar_chart</span>
+                  <span class="sidebar-label truncate">Reports &amp; Analytics</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="sidebar-label px-gutter-sm mb-gutter-xs font-label text-label-sm text-outline uppercase">Administration</p>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <a href="#staff" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">badge</span>
+                  <span class="sidebar-label truncate">Staff Management</span>
+                </a>
+              </li>
+              <li>
+                <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body text-body-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+                  <span class="sidebar-label truncate">Settings</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">EV</div>
+        <div class="sidebar-label min-w-0">
+          <p class="font-label text-label-md text-on-surface truncate">Dr. Elena Vance</p>
+          <p class="font-body text-body-sm text-outline truncate">Chief Operations</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm">
+          <span class="font-body text-outline">Hospital Operations</span>
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-md text-on-surface">Resource Management</span>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">calendar_today</span>
+            Mon, Dec 14, 2026 • 13:08
+          </span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-section">
+        <!-- LEVEL 1 — PAGE IDENTITY -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Resource Management</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Manage live medical equipment, physician schedules, historical utilization, and AI demand forecasts.</p>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-primary text-on-primary rounded border border-primary hover:bg-on-primary-container font-label text-label-lg cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Log Equipment Request</span>
+          </button>
+        </section>
+
+        <!-- 4 SEPARATE TABS -->
+        <section class="flex flex-col gap-gutter-md">
+          <div role="tablist" aria-label="Resource Management Sections" class="flex flex-wrap items-center gap-gutter-xs border-b border-outline-variant">
+            <button role="tab" id="tab-equipment" aria-selected="true" onclick="switchTab(&#39;equipment&#39;)" class="px-gutter-md py-gutter-sm border-b-2 border-primary text-primary font-label text-label-lg cursor-pointer">Equipment</button>
+            <button role="tab" id="tab-doctors" aria-selected="false" onclick="switchTab(&#39;doctors&#39;)" class="px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg cursor-pointer">Doctor Availability</button>
+            <button role="tab" id="tab-utilization" aria-selected="false" onclick="switchTab(&#39;utilization&#39;)" class="px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg cursor-pointer">Utilization</button>
+            <button role="tab" id="tab-forecast" aria-selected="false" onclick="switchTab(&#39;forecast&#39;)" class="px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg cursor-pointer">Demand Forecast</button>
+          </div>
+
+          <!-- TAB 1: EQUIPMENT (CURRENT STATUS) -->
+          <div role="tabpanel" id="panel-equipment" class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+            <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Current Status</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Live telemetry • 142 tracked clinical assets</span>
+              </div>
+              <input type="search" placeholder="Search asset ID or name..." class="w-64 py-1.5 px-3 text-body-sm font-body bg-surface-container-lowest border border-outline-variant rounded text-on-surface">
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Asset ID</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Equipment Name</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Location</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Live Status</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Maintenance Condition</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">VNT-104</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Dräger Evita V800 Ventilator</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">ICU-104</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-success">Optimal (Checked Dec 10)</td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">VNT-109</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Dräger Evita V800 Ventilator</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Biomed Bay 2</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">Out of Service</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-error">Calibration Required</td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">IMG-042</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Portable X-Ray Unit (GE AMX)</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">ED Trauma Bay 1</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-sm">In Use</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-warning">Due in 7 days</td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface">INF-318</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">Alaris Infusion Pump Set (4x)</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Cardiology Supply</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Available</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-success">Optimal</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: DOCTOR AVAILABILITY (CURRENT STATUS) -->
+          <div role="tabpanel" id="panel-doctors" hidden class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+            <div class="p-gutter-md border-b border-outline-variant flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Current Status</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Live shift roster • 28 attending physicians on duty</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Physician</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Specialty</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Assigned Ward</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Shift Hours</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Availability</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface">Dr. Aris Thorne</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Critical Care</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">ICU North</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">07:00 – 19:00</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">On Floor</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface">Dr. Priya Patel</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Cardiology</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Cardiology Wing B</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">12:00 – 20:00</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-sm">On Floor</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface">Dr. Marcus Bell</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">Trauma Surgery</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">OR Suite 3</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums">08:00 – 18:00</td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">In Surgery</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: UTILIZATION (HISTORICAL DATA) -->
+          <div role="tabpanel" id="panel-utilization" hidden class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">Historical Data</span>
+                <span class="font-body text-body-sm text-on-surface-variant">30-Day Rolling Average (Nov 14 – Dec 13, 2026)</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <article class="p-gutter-md rounded border border-outline-variant bg-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Ventilator Utilization</span>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">71.4%</p>
+                <span class="font-body text-body-sm text-outline">Avg. 18.2 hrs/day per active unit</span>
+              </article>
+              <article class="p-gutter-md rounded border border-outline-variant bg-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">OR Suite Utilization</span>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">86.0%</p>
+                <span class="font-body text-body-sm text-outline">12 suites • 4.2 cases/day avg</span>
+              </article>
+              <article class="p-gutter-md rounded border border-outline-variant bg-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Imaging (CT / MRI)</span>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">79.5%</p>
+                <span class="font-body text-body-sm text-outline">Avg. wait time: 28 minutes</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- TAB 4: DEMAND FORECAST (PREDICTED STATUS) -->
+          <div role="tabpanel" id="panel-forecast" hidden class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+            <div class="p-gutter-sm rounded bg-info-container text-on-info-container flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">info</span>
+                <span class="font-label text-label-md">Predicted Status — AI Forecast (Next 48 Hours). These figures are statistical projections, not confirmed live capacity.</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Department</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Predicted Demand (48h)</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Projected Gap</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Recommended Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface">Emergency / Trauma</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-tertiary text-right tabular-nums">+18% admissions</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-error text-right tabular-nums">-4 beds</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">Pre-stage 4 General Medicine overflow beds</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface">Intensive Care (ICU)</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-tertiary text-right tabular-nums">95% peak</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-warning text-right tabular-nums">0 buffer</td>
+                    <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant">Expedite 2 step-down transfers to Cardiology</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('toggle-sidebar');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const isCollapsed = sidebar.classList.contains('lg:w-[72px]');
+        sidebar.classList.toggle('lg:w-[72px]', !isCollapsed);
+        sidebar.classList.toggle('lg:w-60', isCollapsed);
+        document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('lg:hidden', !isCollapsed));
+      });
+    }
+
+    const tabs = ['equipment', 'doctors', 'utilization', 'forecast'];
+    function switchTab(active) {
+      tabs.forEach(t => {
+        const isSel = t === active;
+        document.getElementById(`panel-${t}`).hidden = !isSel;
+        const btn = document.getElementById(`tab-${t}`);
+        btn.setAttribute('aria-selected', isSel);
+        btn.className = isSel
+          ? 'px-gutter-md py-gutter-sm border-b-2 border-primary text-primary font-label text-label-lg cursor-pointer'
+          : 'px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-lg cursor-pointer';
+      });
+    }
+  </script>
+
+
+</body></html>

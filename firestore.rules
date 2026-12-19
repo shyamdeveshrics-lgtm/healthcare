@@ -1,0 +1,1323 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, == userId)
+    //   - email: string (required, valid email, max 160)
+    //   - displayName: string (required, 1..100)
+    //   - photoURL: string (optional, valid http/https URL, max 500)
+    //   - role: string (required, enum of 6 roles, admin-only write)
+    //   - department: string (optional, max 80)
+    //   - active: bool (required, admin-only write)
+    //   - authorized: bool (required, admin-only write)
+    //   - staffId: string (optional, max 64)
+    //   - lastLoginAt: timestamp (optional)
+    //   - createdAt: timestamp (optional, immutable)
+    //   - updatedAt: timestamp (optional)
+    //   - createdBy: string (optional, immutable, max 128)
+    //   - updatedBy: string (optional, max 128)
+    //
+    // Collection: roles
+    // Document ID: {roleId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - name: string (required, 1..64)
+    //   - label: string (required, 1..80)
+    //   - description: string (optional, max 300)
+    //   - permissions: list (required, max 50 strings)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: permissions
+    // Document ID: {permId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - key: string (required, 1..80)
+    //   - module: string (required, 1..64)
+    //   - description: string (optional, max 300)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: departments
+    // Document ID: {departmentId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - name: string (required, 1..100)
+    //   - code: string (required, 1..20)
+    //   - campus: string (required, 1..80)
+    //   - headOfDepartment: string (optional, max 100)
+    //   - status: string (required, 'Active' | 'Inactive')
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: wards
+    // Document ID: {wardId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - name: string (required, 1..100)
+    //   - department: string (required, 1..100)
+    //   - floor: number (required, -5..100)
+    //   - tower: string (required, 1..60)
+    //   - capacity: number (required, 1..500)
+    //   - status: string (required, 'Active' | 'Inactive')
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: beds
+    // Document ID: {bedId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - bedCode: string (required, 1..32)
+    //   - wardId: string (required, 1..64)
+    //   - wardName: string (required, 1..100)
+    //   - department: string (required, 1..100)
+    //   - floor: number (required, -5..100)
+    //   - bedType: string (required, BedType enum)
+    //   - status: string (required, BedStatus enum)
+    //   - assignedPatientId: string | null (optional, max 64)
+    //   - assignedPatientName: string | null (optional, max 120)
+    //   - admissionId: string | null (optional, max 64)
+    //   - lastCleanedAt: timestamp | null (optional)
+    //   - availableSince: timestamp | null (optional)
+    //   - emergencyPriority: bool (optional)
+    //   - notes: string (optional, max 500)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: patients
+    // Document ID: {patientId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - mrn: string (required, immutable, 1..40)
+    //   - fullName: string (required, 1..120)
+    //   - age: number (required, 0..130)
+    //   - gender: string (required, 'M' | 'F' | 'Other')
+    //   - acuity: string (required, 'Critical' | 'High' | 'Moderate' | 'Low')
+    //   - diagnosisSummary: string (required, 1..500)
+    //   - status: string (required, 'Admitted' | 'Discharged' | 'Pending Admission')
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: admissions
+    // Document ID: {admissionId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - patientId: string (required, immutable, 1..64)
+    //   - patientName: string (required, 1..120)
+    //   - bedId: string (required, 1..64)
+    //   - bedCode: string (required, 1..32)
+    //   - department: string (required, 1..100)
+    //   - wardName: string (required, 1..100)
+    //   - attendingDoctorId: string (optional, max 64)
+    //   - attendingDoctorName: string (optional, max 120)
+    //   - priority: string (required, 'Emergency' | 'Urgent' | 'Elective')
+    //   - status: string (required, 'Active' | 'Transferred' | 'Discharged')
+    //   - admittedAt: timestamp | null (optional)
+    //   - dischargedAt: timestamp | null (optional)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: discharges
+    // Document ID: {dischargeId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - admissionId: string (required, immutable, 1..64)
+    //   - patientId: string (required, immutable, 1..64)
+    //   - patientName: string (required, 1..120)
+    //   - bedId: string (required, 1..64)
+    //   - bedCode: string (required, 1..32)
+    //   - dischargeSummary: string (optional, max 1000)
+    //   - status: string (required, 'Completed' | 'Pending Cleaning')
+    //   - dischargedAt: timestamp (optional)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: bed_transfers
+    // Document ID: {transferId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - admissionId: string (required, immutable, 1..64)
+    //   - patientId: string (required, immutable, 1..64)
+    //   - patientName: string (required, 1..120)
+    //   - fromBedId: string (required, 1..64)
+    //   - fromBedCode: string (required, 1..32)
+    //   - toBedId: string (required, 1..64)
+    //   - toBedCode: string (required, 1..32)
+    //   - reason: string (required, 1..300)
+    //   - status: string (required, 'Completed' | 'Requested')
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: cleaning_requests
+    // Document ID: {requestId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - taskCode: string (required, immutable, 1..32)
+    //   - bedId: string (required, immutable, 1..64)
+    //   - bedCode: string (required, 1..32)
+    //   - wardName: string (required, 1..100)
+    //   - department: string (required, 1..100)
+    //   - floor: number (required, -5..100)
+    //   - protocol: string (required, 1..120)
+    //   - priority: string (required, 'Urgent' | 'High' | 'Standard')
+    //   - status: string (required, CleaningStatus enum)
+    //   - assignedTo: string | null (optional, max 128)
+    //   - assignedToName: string | null (optional, max 120)
+    //   - startedAt, completedAt, verifiedAt: timestamp | null (optional)
+    //   - verifiedBy: string | null (optional, max 128)
+    //   - rejectionReason: string | null (optional, max 500)
+    //   - estimatedMinutes: number (required, 1..480)
+    //   - actualMinutes: number | null (optional, 0..1440)
+    //   - checklist: list (required, max 30 map items)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: cleaning_assignments
+    // Document ID: {assignmentId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - cleaningRequestId: string (required, 1..64)
+    //   - staffId: string (required, 1..64)
+    //   - staffUid: string (optional, max 128)
+    //   - assignedTo: string (optional, max 128)
+    //   - staffName: string (required, 1..120)
+    //   - status: string (required, 'Assigned' | 'Accepted' | 'Completed' | 'Reassigned')
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: cleaning_checklists
+    // Document ID: {checklistId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - name: string (required, 1..100)
+    //   - protocol: string (required, 1..120)
+    //   - items: list (required, max 30 strings/maps)
+    //   - active: bool (required)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: cleaning_verifications
+    // Document ID: {verificationId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - cleaningRequestId: string (required, immutable, 1..64)
+    //   - bedId: string (required, immutable, 1..64)
+    //   - verifiedBy: string (required, 1..128)
+    //   - outcome: string (required, 'Verified' | 'Rejected')
+    //   - notes: string (optional, max 500)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: staff
+    // Document ID: {staffId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - employeeCode: string (required, immutable, 1..32)
+    //   - fullName: string (required, 1..120)
+    //   - email: string (required, valid email, max 160)
+    //   - department: string (required, 1..100)
+    //   - designation: string (required, 1..100)
+    //   - role: string (required, valid UserRole)
+    //   - phone: string (required, 5..30)
+    //   - shiftLabel: string (required, 1..60)
+    //   - shiftStatus: string (required, 'On Duty' | 'Off Shift' | 'On Leave')
+    //   - employmentStatus: string (required, 'Full-time' | 'Per Diem' | 'Contract')
+    //   - activeTasksCount: number (required, 0..1000)
+    //   - completedTasksCount: number (required, 0..100000)
+    //   - active: bool (required)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: staff_shifts
+    // Document ID: {shiftId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - staffId: string (required, 1..64)
+    //   - staffUid: string (optional, max 128)
+    //   - department: string (required, 1..100)
+    //   - shiftLabel: string (required, 1..60)
+    //   - shiftStatus: string (required, 'On Duty' | 'Off Shift' | 'On Leave')
+    //   - startTime: timestamp (optional)
+    //   - endTime: timestamp (optional)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: doctors
+    // Document ID: {doctorId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - doctorCode: string (required, immutable, 1..32)
+    //   - fullName: string (required, 1..120)
+    //   - specialty: string (required, 1..100)
+    //   - department: string (required, 1..100)
+    //   - assignedWard: string (required, 1..100)
+    //   - shiftHours: string (required, 1..60)
+    //   - availabilityStatus: string (required, DoctorAvailabilityStatus)
+    //   - onDuty: bool (required)
+    //   - uid: string (optional, max 128)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: doctor_availability
+    // Document ID: {availabilityId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - doctorId: string (required, immutable, 1..64)
+    //   - doctorUid: string (optional, immutable, max 128)
+    //   - availabilityStatus: string (required, DoctorAvailabilityStatus)
+    //   - onDuty: bool (required)
+    //   - assignedWard: string (optional, max 100)
+    //   - shiftHours: string (optional, max 60)
+    //   - notes: string (optional, max 300)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: equipment
+    // Document ID: {equipmentId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - assetCode: string (required, immutable, 1..40)
+    //   - name: string (required, 1..120)
+    //   - category: string (required, 1..80)
+    //   - department: string (required, 1..100)
+    //   - currentLocation: string (required, 1..120)
+    //   - status: string (required, EquipmentStatus)
+    //   - assignedTo: string | null (optional, max 120)
+    //   - maintenanceCondition: string (required, 1..120)
+    //   - lastMaintenanceDate: string (required, 1..40)
+    //   - nextMaintenanceDate: string (required, 1..40)
+    //   - rfidTagId: string (optional, max 64)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: equipment_allocations
+    // Document ID: {allocationId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - equipmentId: string (required, immutable, 1..64)
+    //   - assetCode: string (required, 1..40)
+    //   - equipmentName: string (required, 1..120)
+    //   - allocatedTo: string (required, 1..120)
+    //   - department: string (required, 1..100)
+    //   - location: string (required, 1..120)
+    //   - status: string (required, 'Active' | 'Returned')
+    //   - isSimulatedRfid: bool (optional)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: equipment_maintenance
+    // Document ID: {maintenanceId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - equipmentId: string (required, immutable, 1..64)
+    //   - assetCode: string (required, 1..40)
+    //   - issueSummary: string (required, 1..500)
+    //   - severity: string (required, 'Low' | 'Medium' | 'Critical')
+    //   - status: string (required, 'Open' | 'In Progress' | 'Resolved')
+    //   - reportedByName: string (required, 1..120)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: notifications
+    // Document ID: {notificationId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - title: string (required, 1..120)
+    //   - message: string (required, 1..500)
+    //   - severity: string (required, 'info' | 'warning' | 'error' | 'success')
+    //   - category: string (required, 'bed' | 'cleaning' | 'equipment' | 'staff' | 'emergency')
+    //   - targetRoles: list (required, 1..6 valid role strings)
+    //   - readBy: list (required, max 500 strings)
+    //   - linkPath: string (optional, max 200)
+    //   - createdAt, updatedAt, createdBy, updatedBy
+    //
+    // Collection: audit_logs
+    // Document ID: {logId}
+    // Fields (Append-Only):
+    //   - id: string (optional, max 64)
+    //   - module: string (required, 1..64)
+    //   - action: string (required, 1..80)
+    //   - entityId: string (required, 1..64)
+    //   - summary: string (required, 1..500)
+    //   - actorUid: string (required, == request.auth.uid)
+    //   - actorEmail: string (required, valid email, max 160)
+    //   - actorRole: string (required, valid UserRole)
+    //   - createdAt: timestamp (required, recent)
+    //   - updatedAt, createdBy, updatedBy (optional)
+    //
+    // Collection: hospital_settings
+    // Document ID: {settingId}
+    // Fields:
+    //   - id: string (optional, max 64)
+    //   - hospitalName: string (required, 1..120)
+    //   - facilityCode: string (required, 1..32)
+    //   - campusOptions: list (required, max 20 strings)
+    //   - timezone: string (required, 1..64)
+    //   - timeFormat: string (required, '24h' | '12h')
+    //   - autoRefreshLiveTables: bool (required)
+    //   - targetCleaningTurnaroundMinutes: number (required, 5..480)
+    //   - overdueGraceMinutes: number (required, 0..240)
+    //   - icuCapacityWarningPercent: number (required, 10..100)
+    //   - verificationPolicy: string (required, 'isolation_icu' | 'all_beds')
+    //   - emergencyPriorityEnabled: bool (required)
+    //   - notifyEmergencyBedRequests: bool (required)
+    //   - notifyAwaitingVerification: bool (required)
+    //   - notifyPredictiveDigest: bool (required)
+    //   - defaultChecklistItems: list (required, max 30 strings)
+    //   - updatedAt: timestamp (optional)
+    //   - updatedBy: string (optional, max 128)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Core Auth & RBAC Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function validRoleList() {
+      return [
+        'hospital_admin',
+        'operations_manager',
+        'doctor',
+        'housekeeping_supervisor',
+        'housekeeping_staff',
+        'resource_manager'
+      ];
+    }
+
+    function hasValidClaimRole() {
+      return isAuthenticated() &&
+             'role' in request.auth.token &&
+             request.auth.token.role is string &&
+             request.auth.token.role in validRoleList();
+    }
+
+    function hasUserDoc() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Active & authorized check:
+    // If users/{uid} exists, active == true AND authorized == true MUST hold
+    // (ensures immediate revocation even before custom claim token refresh).
+    // If users/{uid} does not exist, a valid signed custom claim role is required.
+    function isAuthorizedUser() {
+      return isAuthenticated() && (
+        (hasUserDoc() &&
+         getUserDoc().active == true &&
+         getUserDoc().authorized == true &&
+         (hasValidClaimRole() || getUserDoc().role in validRoleList())) ||
+        (!hasUserDoc() && hasValidClaimRole())
+      );
+    }
+
+    function hasRole(roles) {
+      return isAuthorizedUser() && (
+        (hasValidClaimRole() && request.auth.token.role in roles) ||
+        (!hasValidClaimRole() && hasUserDoc() && getUserDoc().role in roles)
+      );
+    }
+
+    function isHospitalAdmin() {
+      return hasRole(['hospital_admin']);
+    }
+
+    function isAssignedStaff(assignedToValue, staffIdValue) {
+      return isAuthorizedUser() && (
+        assignedToValue == request.auth.uid ||
+        (hasUserDoc() &&
+         'staffId' in getUserDoc() &&
+         getUserDoc().staffId is string &&
+         (assignedToValue == getUserDoc().staffId || staffIdValue == getUserDoc().staffId))
+      );
+    }
+
+    // ===============================================================
+    // Generic Field & Validation Helper Functions
+    // ===============================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             isValidString(request.resource.data[field], minLen, maxLen);
+    }
+
+    function isValidNullableString(field, maxLen) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] == null ||
+             (request.resource.data[field] is string && request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalTimestamp(field) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] == null ||
+             request.resource.data[field] is timestamp;
+    }
+
+    function isValidOptionalBool(field) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] is bool;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 160 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 500 &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidList(listVal, minSize, maxSize) {
+      return listVal is list &&
+             listVal.size() >= minSize &&
+             listVal.size() <= maxSize;
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+             time > request.time - duration.value(10, 'm') &&
+             time <= request.time + duration.value(1, 'm');
+    }
+
+    function hasValidBaseAuditFields() {
+      return isValidOptionalString('id', 1, 64) &&
+             isValidOptionalTimestamp('createdAt') &&
+             isValidOptionalTimestamp('updatedAt') &&
+             isValidOptionalString('createdBy', 1, 128) &&
+             isValidOptionalString('updatedBy', 1, 128);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields([
+               'id', 'uid', 'email', 'displayName', 'photoURL', 'role',
+               'department', 'active', 'authorized', 'staffId',
+               'lastLoginAt', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['uid', 'email', 'displayName', 'role', 'active', 'authorized']) &&
+             hasValidBaseAuditFields() &&
+             data.uid is string && data.uid == userId &&
+             isValidEmail(data.email) &&
+             isValidString(data.displayName, 1, 100) &&
+             (!( 'photoURL' in data ) || isValidUrl(data.photoURL)) &&
+             data.role in validRoleList() &&
+             isValidOptionalString('department', 1, 80) &&
+             data.active is bool &&
+             data.authorized is bool &&
+             isValidOptionalString('staffId', 1, 64) &&
+             isValidOptionalTimestamp('lastLoginAt');
+    }
+
+    function isValidRoleDoc(data) {
+      return hasOnlyAllowedFields([
+               'id', 'name', 'label', 'description', 'permissions',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['name', 'label', 'permissions']) &&
+             hasValidBaseAuditFields() &&
+             data.name in validRoleList() &&
+             isValidString(data.label, 1, 80) &&
+             isValidOptionalString('description', 0, 300) &&
+             isValidList(data.permissions, 0, 50);
+    }
+
+    function isValidPermission(data) {
+      return hasOnlyAllowedFields([
+               'id', 'key', 'module', 'description',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['key', 'module']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.key, 1, 80) &&
+             isValidString(data.module, 1, 64) &&
+             isValidOptionalString('description', 0, 300);
+    }
+
+    function isValidDepartment(data) {
+      return hasOnlyAllowedFields([
+               'id', 'name', 'code', 'campus', 'headOfDepartment', 'status',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['name', 'code', 'campus', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.name, 1, 100) &&
+             isValidString(data.code, 1, 20) &&
+             isValidString(data.campus, 1, 80) &&
+             isValidOptionalString('headOfDepartment', 1, 100) &&
+             data.status in ['Active', 'Inactive'];
+    }
+
+    function isValidWard(data) {
+      return hasOnlyAllowedFields([
+               'id', 'name', 'department', 'floor', 'tower', 'capacity', 'status',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['name', 'department', 'floor', 'tower', 'capacity', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.name, 1, 100) &&
+             isValidString(data.department, 1, 100) &&
+             data.floor is number && data.floor >= -5 && data.floor <= 100 &&
+             isValidString(data.tower, 1, 60) &&
+             data.capacity is number && data.capacity >= 1 && data.capacity <= 500 &&
+             data.status in ['Active', 'Inactive'];
+    }
+
+    function isValidBed(data) {
+      return hasOnlyAllowedFields([
+               'id', 'bedCode', 'wardId', 'wardName', 'department', 'floor',
+               'bedType', 'status', 'assignedPatientId', 'assignedPatientName',
+               'admissionId', 'lastCleanedAt', 'availableSince', 'emergencyPriority',
+               'notes', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['bedCode', 'wardId', 'wardName', 'department', 'floor', 'bedType', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.bedCode, 1, 32) &&
+             isValidString(data.wardId, 1, 64) &&
+             isValidString(data.wardName, 1, 100) &&
+             isValidString(data.department, 1, 100) &&
+             data.floor is number && data.floor >= -5 && data.floor <= 100 &&
+             data.bedType in ['Negative Pressure', 'ICU Telemetry', 'Standard', 'Isolation'] &&
+             data.status in ['Available', 'Occupied', 'Reserved', 'Under Cleaning', 'Pending Verification', 'Maintenance'] &&
+             isValidNullableString('assignedPatientId', 64) &&
+             isValidNullableString('assignedPatientName', 120) &&
+             isValidNullableString('admissionId', 64) &&
+             isValidOptionalTimestamp('lastCleanedAt') &&
+             isValidOptionalTimestamp('availableSince') &&
+             isValidOptionalBool('emergencyPriority') &&
+             isValidOptionalString('notes', 0, 500);
+    }
+
+    function isValidSupervisorBedUpdate() {
+      return areImmutableFieldsUnchanged([
+               'id', 'bedCode', 'wardId', 'wardName', 'department', 'floor',
+               'bedType', 'assignedPatientId', 'assignedPatientName', 'admissionId',
+               'emergencyPriority', 'createdAt', 'createdBy'
+             ]) &&
+             (
+               (resource.data.status == 'Under Cleaning' && request.resource.data.status in ['Under Cleaning', 'Pending Verification']) ||
+               (resource.data.status == 'Pending Verification' && request.resource.data.status in ['Available', 'Under Cleaning', 'Maintenance']) ||
+               (resource.data.status == 'Available' && request.resource.data.status in ['Available', 'Under Cleaning', 'Maintenance']) ||
+               (resource.data.status == 'Maintenance' && request.resource.data.status in ['Under Cleaning', 'Maintenance'])
+             );
+    }
+
+    function isValidDoctorBedReservation() {
+      return areImmutableFieldsUnchanged([
+               'id', 'bedCode', 'wardId', 'wardName', 'department', 'floor',
+               'bedType', 'assignedPatientId', 'assignedPatientName', 'admissionId',
+               'lastCleanedAt', 'availableSince', 'createdAt', 'createdBy'
+             ]) &&
+             resource.data.status == 'Available' &&
+             request.resource.data.status == 'Reserved';
+    }
+
+    function isValidPatient(data) {
+      return hasOnlyAllowedFields([
+               'id', 'mrn', 'fullName', 'age', 'gender', 'acuity',
+               'diagnosisSummary', 'status', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['mrn', 'fullName', 'age', 'gender', 'acuity', 'diagnosisSummary', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.mrn, 1, 40) &&
+             isValidString(data.fullName, 1, 120) &&
+             data.age is number && data.age >= 0 && data.age <= 130 &&
+             data.gender in ['M', 'F', 'Other'] &&
+             data.acuity in ['Critical', 'High', 'Moderate', 'Low'] &&
+             isValidString(data.diagnosisSummary, 1, 500) &&
+             data.status in ['Admitted', 'Discharged', 'Pending Admission'];
+    }
+
+    function isValidAdmission(data) {
+      return hasOnlyAllowedFields([
+               'id', 'patientId', 'patientName', 'bedId', 'bedCode', 'department',
+               'wardName', 'attendingDoctorId', 'attendingDoctorName', 'priority',
+               'status', 'admittedAt', 'dischargedAt',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['patientId', 'patientName', 'bedId', 'bedCode', 'department', 'wardName', 'priority', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.patientId, 1, 64) &&
+             isValidString(data.patientName, 1, 120) &&
+             isValidString(data.bedId, 1, 64) &&
+             isValidString(data.bedCode, 1, 32) &&
+             isValidString(data.department, 1, 100) &&
+             isValidString(data.wardName, 1, 100) &&
+             isValidOptionalString('attendingDoctorId', 1, 64) &&
+             isValidOptionalString('attendingDoctorName', 1, 120) &&
+             data.priority in ['Emergency', 'Urgent', 'Elective'] &&
+             data.status in ['Active', 'Transferred', 'Discharged'] &&
+             isValidOptionalTimestamp('admittedAt') &&
+             isValidOptionalTimestamp('dischargedAt');
+    }
+
+    function isValidDischarge(data) {
+      return hasOnlyAllowedFields([
+               'id', 'admissionId', 'patientId', 'patientName', 'bedId', 'bedCode',
+               'dischargeSummary', 'status', 'dischargedAt',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['admissionId', 'patientId', 'patientName', 'bedId', 'bedCode', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.admissionId, 1, 64) &&
+             isValidString(data.patientId, 1, 64) &&
+             isValidString(data.patientName, 1, 120) &&
+             isValidString(data.bedId, 1, 64) &&
+             isValidString(data.bedCode, 1, 32) &&
+             isValidOptionalString('dischargeSummary', 0, 1000) &&
+             data.status in ['Completed', 'Pending Cleaning'] &&
+             isValidOptionalTimestamp('dischargedAt');
+    }
+
+    function isValidBedTransfer(data) {
+      return hasOnlyAllowedFields([
+               'id', 'admissionId', 'patientId', 'patientName', 'fromBedId', 'fromBedCode',
+               'toBedId', 'toBedCode', 'reason', 'status',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['admissionId', 'patientId', 'patientName', 'fromBedId', 'fromBedCode', 'toBedId', 'toBedCode', 'reason', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.admissionId, 1, 64) &&
+             isValidString(data.patientId, 1, 64) &&
+             isValidString(data.patientName, 1, 120) &&
+             isValidString(data.fromBedId, 1, 64) &&
+             isValidString(data.fromBedCode, 1, 32) &&
+             isValidString(data.toBedId, 1, 64) &&
+             isValidString(data.toBedCode, 1, 32) &&
+             isValidString(data.reason, 1, 300) &&
+             data.status in ['Completed', 'Requested'];
+    }
+
+    function isValidCleaningRequest(data) {
+      return hasOnlyAllowedFields([
+               'id', 'taskCode', 'bedId', 'bedCode', 'wardName', 'department', 'floor',
+               'protocol', 'priority', 'status', 'assignedTo', 'assignedToName',
+               'startedAt', 'completedAt', 'verifiedAt', 'verifiedBy', 'rejectionReason',
+               'estimatedMinutes', 'actualMinutes', 'checklist',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['taskCode', 'bedId', 'bedCode', 'wardName', 'department', 'floor', 'protocol', 'priority', 'status', 'estimatedMinutes', 'checklist']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.taskCode, 1, 32) &&
+             isValidString(data.bedId, 1, 64) &&
+             isValidString(data.bedCode, 1, 32) &&
+             isValidString(data.wardName, 1, 100) &&
+             isValidString(data.department, 1, 100) &&
+             data.floor is number && data.floor >= -5 && data.floor <= 100 &&
+             isValidString(data.protocol, 1, 120) &&
+             data.priority in ['Urgent', 'High', 'Standard'] &&
+             data.status in ['Pending', 'Assigned', 'In Progress', 'Completed', 'Awaiting Verification', 'Verified', 'Rejected'] &&
+             isValidNullableString('assignedTo', 128) &&
+             isValidNullableString('assignedToName', 120) &&
+             isValidOptionalTimestamp('startedAt') &&
+             isValidOptionalTimestamp('completedAt') &&
+             isValidOptionalTimestamp('verifiedAt') &&
+             isValidNullableString('verifiedBy', 128) &&
+             isValidNullableString('rejectionReason', 500) &&
+             data.estimatedMinutes is number && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 480 &&
+             (!( 'actualMinutes' in data ) || data.actualMinutes == null || (data.actualMinutes is number && data.actualMinutes >= 0 && data.actualMinutes <= 1440)) &&
+             isValidList(data.checklist, 0, 30);
+    }
+
+    function isValidStaffCleaningUpdate() {
+      let prev = resource.data.status;
+      let next = request.resource.data.status;
+      return areImmutableFieldsUnchanged([
+               'id', 'taskCode', 'bedId', 'bedCode', 'wardName', 'department', 'floor',
+               'protocol', 'priority', 'assignedTo', 'assignedToName',
+               'verifiedAt', 'verifiedBy', 'rejectionReason', 'estimatedMinutes',
+               'createdAt', 'createdBy'
+             ]) &&
+             !(next in ['Pending', 'Verified', 'Rejected']) &&
+             (
+               (prev == 'Assigned' && next in ['Assigned', 'In Progress']) ||
+               (prev == 'Rejected' && next in ['Rejected', 'In Progress']) ||
+               (prev == 'In Progress' && next in ['In Progress', 'Completed', 'Awaiting Verification']) ||
+               (prev == 'Completed' && next in ['Completed', 'Awaiting Verification'])
+             );
+    }
+
+    function isValidCleaningAssignment(data) {
+      return hasOnlyAllowedFields([
+               'id', 'cleaningRequestId', 'staffId', 'staffUid', 'assignedTo', 'staffName', 'status',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['cleaningRequestId', 'staffId', 'staffName', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.cleaningRequestId, 1, 64) &&
+             isValidString(data.staffId, 1, 64) &&
+             isValidOptionalString('staffUid', 1, 128) &&
+             isValidOptionalString('assignedTo', 1, 128) &&
+             isValidString(data.staffName, 1, 120) &&
+             data.status in ['Assigned', 'Accepted', 'Completed', 'Reassigned'];
+    }
+
+    function isValidCleaningChecklist(data) {
+      return hasOnlyAllowedFields([
+               'id', 'name', 'protocol', 'items', 'active',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['name', 'protocol', 'items', 'active']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.name, 1, 100) &&
+             isValidString(data.protocol, 1, 120) &&
+             isValidList(data.items, 1, 30) &&
+             data.active is bool;
+    }
+
+    function isValidCleaningVerification(data) {
+      return hasOnlyAllowedFields([
+               'id', 'cleaningRequestId', 'bedId', 'verifiedBy', 'outcome', 'notes',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['cleaningRequestId', 'bedId', 'verifiedBy', 'outcome']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.cleaningRequestId, 1, 64) &&
+             isValidString(data.bedId, 1, 64) &&
+             isValidString(data.verifiedBy, 1, 128) &&
+             data.outcome in ['Verified', 'Rejected'] &&
+             isValidOptionalString('notes', 0, 500);
+    }
+
+    function isValidStaffMember(data) {
+      return hasOnlyAllowedFields([
+               'id', 'employeeCode', 'fullName', 'email', 'department', 'designation',
+               'role', 'phone', 'shiftLabel', 'shiftStatus', 'employmentStatus',
+               'activeTasksCount', 'completedTasksCount', 'active',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields([
+               'employeeCode', 'fullName', 'email', 'department', 'designation',
+               'role', 'phone', 'shiftLabel', 'shiftStatus', 'employmentStatus',
+               'activeTasksCount', 'completedTasksCount', 'active'
+             ]) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.employeeCode, 1, 32) &&
+             isValidString(data.fullName, 1, 120) &&
+             isValidEmail(data.email) &&
+             isValidString(data.department, 1, 100) &&
+             isValidString(data.designation, 1, 100) &&
+             data.role in validRoleList() &&
+             isValidString(data.phone, 5, 30) &&
+             isValidString(data.shiftLabel, 1, 60) &&
+             data.shiftStatus in ['On Duty', 'Off Shift', 'On Leave'] &&
+             data.employmentStatus in ['Full-time', 'Per Diem', 'Contract'] &&
+             data.activeTasksCount is number && data.activeTasksCount >= 0 && data.activeTasksCount <= 1000 &&
+             data.completedTasksCount is number && data.completedTasksCount >= 0 && data.completedTasksCount <= 100000 &&
+             data.active is bool;
+    }
+
+    function isValidStaffShift(data) {
+      return hasOnlyAllowedFields([
+               'id', 'staffId', 'staffUid', 'department', 'shiftLabel', 'shiftStatus',
+               'startTime', 'endTime', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['staffId', 'department', 'shiftLabel', 'shiftStatus']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.staffId, 1, 64) &&
+             isValidOptionalString('staffUid', 1, 128) &&
+             isValidString(data.department, 1, 100) &&
+             isValidString(data.shiftLabel, 1, 60) &&
+             data.shiftStatus in ['On Duty', 'Off Shift', 'On Leave'] &&
+             isValidOptionalTimestamp('startTime') &&
+             isValidOptionalTimestamp('endTime');
+    }
+
+    function isValidDoctor(data) {
+      return hasOnlyAllowedFields([
+               'id', 'doctorCode', 'fullName', 'specialty', 'department',
+               'assignedWard', 'shiftHours', 'availabilityStatus', 'onDuty', 'uid',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['doctorCode', 'fullName', 'specialty', 'department', 'assignedWard', 'shiftHours', 'availabilityStatus', 'onDuty']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.doctorCode, 1, 32) &&
+             isValidString(data.fullName, 1, 120) &&
+             isValidString(data.specialty, 1, 100) &&
+             isValidString(data.department, 1, 100) &&
+             isValidString(data.assignedWard, 1, 100) &&
+             isValidString(data.shiftHours, 1, 60) &&
+             data.availabilityStatus in ['On Floor', 'In Surgery', 'On Call', 'Off Duty'] &&
+             data.onDuty is bool &&
+             isValidOptionalString('uid', 1, 128);
+    }
+
+    function isValidDoctorAvailability(data) {
+      return hasOnlyAllowedFields([
+               'id', 'doctorId', 'doctorUid', 'availabilityStatus', 'onDuty',
+               'assignedWard', 'shiftHours', 'notes',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['doctorId', 'availabilityStatus', 'onDuty']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.doctorId, 1, 64) &&
+             isValidOptionalString('doctorUid', 1, 128) &&
+             data.availabilityStatus in ['On Floor', 'In Surgery', 'On Call', 'Off Duty'] &&
+             data.onDuty is bool &&
+             isValidOptionalString('assignedWard', 1, 100) &&
+             isValidOptionalString('shiftHours', 1, 60) &&
+             isValidOptionalString('notes', 0, 300);
+    }
+
+    function isValidEquipment(data) {
+      return hasOnlyAllowedFields([
+               'id', 'assetCode', 'name', 'category', 'department', 'currentLocation',
+               'status', 'assignedTo', 'maintenanceCondition', 'lastMaintenanceDate',
+               'nextMaintenanceDate', 'rfidTagId',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields([
+               'assetCode', 'name', 'category', 'department', 'currentLocation',
+               'status', 'maintenanceCondition', 'lastMaintenanceDate', 'nextMaintenanceDate'
+             ]) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.assetCode, 1, 40) &&
+             isValidString(data.name, 1, 120) &&
+             isValidString(data.category, 1, 80) &&
+             isValidString(data.department, 1, 100) &&
+             isValidString(data.currentLocation, 1, 120) &&
+             data.status in ['Available', 'In Use', 'Maintenance', 'Out of Service'] &&
+             isValidNullableString('assignedTo', 120) &&
+             isValidString(data.maintenanceCondition, 1, 120) &&
+             isValidString(data.lastMaintenanceDate, 1, 40) &&
+             isValidString(data.nextMaintenanceDate, 1, 40) &&
+             isValidOptionalString('rfidTagId', 1, 64);
+    }
+
+    function isValidEquipmentAllocation(data) {
+      return hasOnlyAllowedFields([
+               'id', 'equipmentId', 'assetCode', 'equipmentName', 'allocatedTo',
+               'department', 'location', 'status', 'isSimulatedRfid',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['equipmentId', 'assetCode', 'equipmentName', 'allocatedTo', 'department', 'location', 'status']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.equipmentId, 1, 64) &&
+             isValidString(data.assetCode, 1, 40) &&
+             isValidString(data.equipmentName, 1, 120) &&
+             isValidString(data.allocatedTo, 1, 120) &&
+             isValidString(data.department, 1, 100) &&
+             isValidString(data.location, 1, 120) &&
+             data.status in ['Active', 'Returned'] &&
+             isValidOptionalBool('isSimulatedRfid');
+    }
+
+    function isValidEquipmentMaintenance(data) {
+      return hasOnlyAllowedFields([
+               'id', 'equipmentId', 'assetCode', 'issueSummary', 'severity',
+               'status', 'reportedByName',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['equipmentId', 'assetCode', 'issueSummary', 'severity', 'status', 'reportedByName']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.equipmentId, 1, 64) &&
+             isValidString(data.assetCode, 1, 40) &&
+             isValidString(data.issueSummary, 1, 500) &&
+             data.severity in ['Low', 'Medium', 'Critical'] &&
+             data.status in ['Open', 'In Progress', 'Resolved'] &&
+             isValidString(data.reportedByName, 1, 120);
+    }
+
+    function isValidNotification(data) {
+      return hasOnlyAllowedFields([
+               'id', 'title', 'message', 'severity', 'category',
+               'targetRoles', 'readBy', 'linkPath',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['title', 'message', 'severity', 'category', 'targetRoles', 'readBy']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.title, 1, 120) &&
+             isValidString(data.message, 1, 500) &&
+             data.severity in ['info', 'warning', 'error', 'success'] &&
+             data.category in ['bed', 'cleaning', 'equipment', 'staff', 'emergency'] &&
+             isValidList(data.targetRoles, 1, 6) &&
+             data.targetRoles.hasOnly(validRoleList()) &&
+             isValidList(data.readBy, 0, 500) &&
+             isValidOptionalString('linkPath', 1, 200);
+    }
+
+    function isValidAuditLog(data) {
+      return hasOnlyAllowedFields([
+               'id', 'module', 'action', 'entityId', 'summary',
+               'actorUid', 'actorEmail', 'actorRole',
+               'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+             ]) &&
+             hasRequiredFields(['module', 'action', 'entityId', 'summary', 'actorUid', 'actorEmail', 'actorRole', 'createdAt']) &&
+             hasValidBaseAuditFields() &&
+             isValidString(data.module, 1, 64) &&
+             isValidString(data.action, 1, 80) &&
+             isValidString(data.entityId, 1, 64) &&
+             isValidString(data.summary, 1, 500) &&
+             data.actorUid == request.auth.uid &&
+             isValidEmail(data.actorEmail) &&
+             data.actorRole in validRoleList() &&
+             isRecent(data.createdAt);
+    }
+
+    function isValidHospitalSettings(data) {
+      return hasOnlyAllowedFields([
+               'id', 'hospitalName', 'facilityCode', 'campusOptions', 'timezone',
+               'timeFormat', 'autoRefreshLiveTables', 'targetCleaningTurnaroundMinutes',
+               'overdueGraceMinutes', 'icuCapacityWarningPercent', 'verificationPolicy',
+               'emergencyPriorityEnabled', 'notifyEmergencyBedRequests',
+               'notifyAwaitingVerification', 'notifyPredictiveDigest',
+               'defaultChecklistItems', 'updatedAt', 'updatedBy'
+             ]) &&
+             hasRequiredFields([
+               'hospitalName', 'facilityCode', 'campusOptions', 'timezone', 'timeFormat',
+               'autoRefreshLiveTables', 'targetCleaningTurnaroundMinutes', 'overdueGraceMinutes',
+               'icuCapacityWarningPercent', 'verificationPolicy', 'emergencyPriorityEnabled',
+               'notifyEmergencyBedRequests', 'notifyAwaitingVerification',
+               'notifyPredictiveDigest', 'defaultChecklistItems'
+             ]) &&
+             isValidOptionalString('id', 1, 64) &&
+             isValidString(data.hospitalName, 1, 120) &&
+             isValidString(data.facilityCode, 1, 32) &&
+             isValidList(data.campusOptions, 1, 20) &&
+             isValidString(data.timezone, 1, 64) &&
+             data.timeFormat in ['24h', '12h'] &&
+             data.autoRefreshLiveTables is bool &&
+             data.targetCleaningTurnaroundMinutes is number &&
+             data.targetCleaningTurnaroundMinutes >= 5 && data.targetCleaningTurnaroundMinutes <= 480 &&
+             data.overdueGraceMinutes is number &&
+             data.overdueGraceMinutes >= 0 && data.overdueGraceMinutes <= 240 &&
+             data.icuCapacityWarningPercent is number &&
+             data.icuCapacityWarningPercent >= 10 && data.icuCapacityWarningPercent <= 100 &&
+             data.verificationPolicy in ['isolation_icu', 'all_beds'] &&
+             data.emergencyPriorityEnabled is bool &&
+             data.notifyEmergencyBedRequests is bool &&
+             data.notifyAwaitingVerification is bool &&
+             data.notifyPredictiveDigest is bool &&
+             isValidList(data.defaultChecklistItems, 0, 30) &&
+             isValidOptionalTimestamp('updatedAt') &&
+             isValidOptionalString('updatedBy', 1, 128);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. users (PII-protected; no self-escalation of role, authorized, or active)
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isHospitalAdmin();
+      allow create: if isAuthenticated() &&
+                       isValidUser(request.resource.data, userId) && (
+                         isHospitalAdmin() ||
+                         (isOwner(userId) &&
+                          request.resource.data.role == 'housekeeping_staff' &&
+                          request.resource.data.authorized == false &&
+                          request.resource.data.active == false)
+                       );
+      allow update: if isAuthenticated() &&
+                       isValidUser(request.resource.data, userId) &&
+                       areImmutableFieldsUnchanged(['uid', 'createdAt', 'createdBy']) && (
+                         isHospitalAdmin() ||
+                         (isOwner(userId) &&
+                          areImmutableFieldsUnchanged(['role', 'authorized', 'active', 'staffId', 'email']))
+                       );
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 2. roles (Admin-managed RBAC definitions)
+    match /roles/{roleId} {
+      allow read: if isAuthorizedUser();
+      allow create: if isHospitalAdmin() && isValidRoleDoc(request.resource.data);
+      allow update: if isHospitalAdmin() &&
+                       isValidRoleDoc(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['name', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 3. permissions (Admin-managed RBAC permissions)
+    match /permissions/{permId} {
+      allow read: if isAuthorizedUser();
+      allow create: if isHospitalAdmin() && isValidPermission(request.resource.data);
+      allow update: if isHospitalAdmin() &&
+                       isValidPermission(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['key', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 4. departments
+    match /departments/{departmentId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'housekeeping_supervisor', 'resource_manager']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidDepartment(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidDepartment(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 5. wards
+    match /wards/{wardId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'housekeeping_supervisor', 'resource_manager']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidWard(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidWard(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 6. beds
+    match /beds/{bedId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'housekeeping_supervisor']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidBed(request.resource.data);
+      allow update: if isValidBed(request.resource.data) && (
+        (hasRole(['hospital_admin', 'operations_manager']) &&
+         areImmutableFieldsUnchanged(['bedCode', 'createdAt', 'createdBy'])) ||
+        (hasRole(['housekeeping_supervisor']) && isValidSupervisorBedUpdate()) ||
+        (hasRole(['doctor']) && isValidDoctorBedReservation())
+      );
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 7. patients (Clinical & PII restricted; operations_manager cannot alter clinical fields)
+    match /patients/{patientId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'doctor']) &&
+                       isValidPatient(request.resource.data);
+      allow update: if isValidPatient(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['mrn', 'createdAt', 'createdBy']) && (
+                         hasRole(['hospital_admin', 'doctor']) ||
+                         (hasRole(['operations_manager']) &&
+                          areImmutableFieldsUnchanged(['diagnosisSummary', 'acuity']))
+                       );
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 8. admissions
+    match /admissions/{admissionId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'doctor']) &&
+                       isValidAdmission(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'doctor']) &&
+                       isValidAdmission(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['patientId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 9. discharges
+    match /discharges/{dischargeId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'doctor']) &&
+                       isValidDischarge(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidDischarge(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['admissionId', 'patientId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 10. bed_transfers
+    match /bed_transfers/{transferId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'doctor']) &&
+                       isValidBedTransfer(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidBedTransfer(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['admissionId', 'patientId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 11. cleaning_requests
+    match /cleaning_requests/{requestId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) ||
+                     (hasRole(['housekeeping_staff']) && isAssignedStaff(resource.data.assignedTo, resource.data.assignedTo));
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidCleaningRequest(request.resource.data);
+      allow update: if isValidCleaningRequest(request.resource.data) && (
+        (hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+         areImmutableFieldsUnchanged(['taskCode', 'bedId', 'createdAt', 'createdBy'])) ||
+        (hasRole(['housekeeping_staff']) &&
+         isAssignedStaff(resource.data.assignedTo, resource.data.assignedTo) &&
+         isValidStaffCleaningUpdate())
+      );
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 12. cleaning_assignments
+    match /cleaning_assignments/{assignmentId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) ||
+                     (hasRole(['housekeeping_staff']) &&
+                      (resource.data.staffUid == request.auth.uid ||
+                       isAssignedStaff(resource.data.assignedTo, resource.data.staffId)));
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidCleaningAssignment(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidCleaningAssignment(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['cleaningRequestId', 'createdAt', 'createdBy']);
+      allow delete: if hasRole(['hospital_admin', 'housekeeping_supervisor']);
+    }
+
+    // 13. cleaning_checklists
+    match /cleaning_checklists/{checklistId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor', 'housekeeping_staff']);
+      allow create: if hasRole(['hospital_admin', 'housekeeping_supervisor']) &&
+                       isValidCleaningChecklist(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'housekeeping_supervisor']) &&
+                       isValidCleaningChecklist(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 14. cleaning_verifications
+    match /cleaning_verifications/{verificationId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidCleaningVerification(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidCleaningVerification(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['cleaningRequestId', 'bedId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 15. staff (PII-protected; department-scoped for housekeeping_supervisor; self-read for housekeeping_staff)
+    match /staff/{staffId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager']) ||
+                     (hasRole(['housekeeping_supervisor']) && resource.data.department == 'Housekeeping') ||
+                     (hasRole(['housekeeping_staff']) && isAssignedStaff(staffId, staffId));
+      allow create: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidStaffMember(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager']) &&
+                       isValidStaffMember(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['employeeCode', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 16. staff_shifts
+    match /staff_shifts/{shiftId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager']) ||
+                     (hasRole(['housekeeping_supervisor']) && resource.data.department == 'Housekeeping') ||
+                     (hasRole(['housekeeping_staff']) &&
+                      (resource.data.staffUid == request.auth.uid ||
+                       isAssignedStaff(resource.data.staffId, resource.data.staffId)));
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidStaffShift(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor']) &&
+                       isValidStaffShift(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['staffId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 17. doctors
+    match /doctors/{doctorId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'resource_manager']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidDoctor(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidDoctor(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['doctorCode', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 18. doctor_availability
+    match /doctor_availability/{availabilityId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'resource_manager']);
+      allow create: if isValidDoctorAvailability(request.resource.data) && (
+        hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) ||
+        (hasRole(['doctor']) &&
+         (availabilityId == request.auth.uid || request.resource.data.doctorUid == request.auth.uid))
+      );
+      allow update: if isValidDoctorAvailability(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['doctorId', 'doctorUid', 'createdAt', 'createdBy']) && (
+        hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) ||
+        (hasRole(['doctor']) &&
+         (availabilityId == request.auth.uid || resource.data.doctorUid == request.auth.uid))
+      );
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 19. equipment
+    match /equipment/{equipmentId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'resource_manager']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidEquipment(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidEquipment(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['assetCode', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 20. equipment_allocations
+    match /equipment_allocations/{allocationId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'resource_manager']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidEquipmentAllocation(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidEquipmentAllocation(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['equipmentId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 21. equipment_maintenance
+    match /equipment_maintenance/{maintenanceId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidEquipmentMaintenance(request.resource.data);
+      allow update: if hasRole(['hospital_admin', 'operations_manager', 'resource_manager']) &&
+                       isValidEquipmentMaintenance(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['equipmentId', 'createdAt', 'createdBy']);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 22. notifications
+    match /notifications/{notificationId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager', 'doctor', 'housekeeping_supervisor', 'resource_manager']) ||
+                     (hasRole(['housekeeping_staff']) && 'housekeeping_staff' in resource.data.targetRoles);
+      allow create: if hasRole(['hospital_admin', 'operations_manager', 'housekeeping_supervisor', 'resource_manager']) &&
+                       isValidNotification(request.resource.data);
+      allow update: if isValidNotification(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'createdBy']) && (
+                         hasRole(['hospital_admin', 'operations_manager']) ||
+                         (isAuthorizedUser() &&
+                          hasRole(resource.data.targetRoles) &&
+                          areImmutableFieldsUnchanged(['title', 'message', 'severity', 'category', 'targetRoles', 'linkPath']))
+                       );
+      allow delete: if isHospitalAdmin();
+    }
+
+    // 23. audit_logs (Strictly append-only; no client updates or deletes)
+    match /audit_logs/{logId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager']);
+      allow create: if isAuthorizedUser() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // 24. hospital_settings (Admin-only write; Admin + Ops Manager read)
+    match /hospital_settings/{settingId} {
+      allow read: if hasRole(['hospital_admin', 'operations_manager']);
+      allow create, update: if isHospitalAdmin() &&
+                               isValidHospitalSettings(request.resource.data);
+      allow delete: if isHospitalAdmin();
+    }
+
+    // ===============================================================
+    // Default Deny All Unmatched Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
