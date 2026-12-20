@@ -4,9 +4,8 @@ node_modules/
 
 # Builds
 dist/
-lib/
 **/dist/
-**/lib/
+functions/lib/
 *.tsbuildinfo
 
 # Environment & Secrets
@@ -27,3 +26,5 @@ pubsub-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+.vercel
