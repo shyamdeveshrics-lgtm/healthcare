@@ -43,6 +43,16 @@ const SettingsPage = lazy(() =>
     default: m.SettingsPage ?? m.default,
   }))
 );
+const DoctorDashboardPage = lazy(() =>
+  import('@/modules/doctor/DoctorDashboardPage').then((m) => ({
+    default: m.DoctorDashboardPage,
+  }))
+);
+const PatientDashboardPage = lazy(() =>
+  import('@/modules/patient/PatientDashboardPage').then((m) => ({
+    default: m.PatientDashboardPage,
+  }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -101,6 +111,8 @@ export function AppRoutes() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/doctor/dashboard" element={<DoctorDashboardPage />} />
+        <Route path="/patient/dashboard" element={<PatientDashboardPage />} />
 
         <Route
           element={
@@ -111,6 +123,14 @@ export function AppRoutes() {
         >
           <Route
             path="/"
+            element={
+              <ProtectedRoute module="dashboard">
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
             element={
               <ProtectedRoute module="dashboard">
                 <DashboardPage />

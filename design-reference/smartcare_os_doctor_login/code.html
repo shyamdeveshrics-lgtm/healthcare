@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartCare OS — Doctor Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE1FF',
+        'on-primary-container': '#001551',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#0F172A',
+        'tertiary': '#0369A1',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2FE',
+        'on-tertiary-container': '#0C4A6E',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#F8FAFC',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'surface-container-high': '#CBD5E1',
+        'surface-container-highest': '#94A3B8',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#334155',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'inverse-surface': '#0F172A',
+        'inverse-on-surface': '#F8FAFC',
+        'inverse-primary': '#93C5FD',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Tinos"', 'sans-serif'],
+        'headline': ['"Tinos"', 'sans-serif'],
+        'title': ['"Tinos"', 'sans-serif'],
+        'body': ['"Tinos"', 'sans-serif'],
+        'label': ['"Tinos"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;family=Tinos:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Brand Header -->
+    <header class="max-w-md w-full mx-auto flex items-center justify-between pt-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_hospital</span>
+        </div>
+        <div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block leading-none">SmartCare OS</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Hospital Operations Platform</span>
+        </div>
+      </div>
+      <span class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm">v2.4 Secure</span>
+    </header>
+
+    <!-- Centered Login Card -->
+    <main class="max-w-md w-full mx-auto my-gutter-lg">
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Role Selector Tabs -->
+        <nav aria-label="Select login role" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs bg-surface-container-low rounded border border-outline-variant">
+          <a href="../login-admin/AdminLogin.html" class="text-center py-gutter-sm px-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Admin</a>
+          <a href="../login-doctor/DoctorLogin.html" aria-current="page" class="text-center py-gutter-sm px-gutter-sm rounded-sm bg-surface-container-lowest border border-outline-variant text-primary font-label text-label-md">Doctor</a>
+          <a href="../login-patient/PatientLogin.html" class="text-center py-gutter-sm px-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Patient</a>
+        </nav>
+
+        <!-- Page Identity -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Doctor Login</h1>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-sm">Clinical Staff</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sign in with your assigned Doctor User ID and temporary or updated password from hospital administration.</p>
+        </div>
+
+        <!-- Inline Error Banner (hidden by default) -->
+        <div id="auth-error" hidden role="alert" class="p-gutter-sm rounded bg-error-container text-on-error-container flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="font-label text-label-md">Incorrect Doctor User ID or password. Contact hospital administration if locked out.</p>
+            <a href="../account-not-authorized/AccountNotAuthorized.html" class="font-body text-body-sm underline w-fit">Account inactive or not provisioned?</a>
+          </div>
+        </div>
+
+        <!-- Login Form (User ID + Password only) -->
+        <form onsubmit="handleLogin(event)" class="flex flex-col gap-gutter-md" novalidate>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Doctor User ID</span>
+            <input id="user-id" type="text" autocomplete="username" placeholder="e.g., DOC-2048" required class="w-full py-2.5 px-3 font-mono text-mono-md bg-surface-container-lowest border border-outline-variant rounded text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Doctor Password</label>
+            <div class="relative">
+              <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required class="w-full py-2.5 pl-3 pr-11 font-body text-body-md bg-surface-container-lowest border border-outline-variant rounded text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" onclick="togglePassword()" aria-label="Show or hide password" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-low cursor-pointer">
+                <span id="pwd-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary">
+              <span class="font-body text-body-sm text-on-surface-variant">Remember Me</span>
+            </label>
+            <button type="button" onclick="openResetModal()" class="font-label text-label-md text-primary hover:underline cursor-pointer">Forgot Password?</button>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-2.5 px-gutter-md bg-primary text-on-primary rounded border border-primary hover:bg-on-primary-container font-label text-label-lg cursor-pointer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sign In to Doctor Dashboard</span>
+          </button>
+        </form>
+
+        <!-- Secure Authentication Message -->
+        <div class="pt-gutter-md border-t border-outline-variant flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-success shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Verified via Firebase Authentication &amp; Firestore role policy. Staff password resets can also be issued by a hospital administrator.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-md w-full mx-auto text-center pb-gutter-sm">
+      <p class="font-body text-body-sm text-outline">SmartCare OS • St. Jude Metro General • HIPAA Compliant Access</p>
+    </footer>
+  </div>
+
+  <!-- Password Reset Modal -->
+  <div id="reset-modal" hidden class="fixed inset-0 z-40 flex items-center justify-center p-gutter-md bg-inverse-surface/40">
+    <div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 class="font-headline text-headline-md text-on-surface">Reset Doctor Password</h2>
+        <button type="button" onclick="closeResetModal()" aria-label="Close password reset" class="inline-flex items-center justify-center w-8 h-8 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="font-body text-body-sm text-on-surface-variant">Enter your Doctor User ID to request a password reset link, or ask your hospital administrator to issue a new temporary password.</p>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface">Doctor User ID</span>
+        <input type="text" placeholder="e.g., DOC-2048" class="py-2 px-3 font-mono text-mono-md bg-surface-container-lowest border border-outline-variant rounded text-on-surface">
+      </label>
+      <div id="reset-sent" hidden class="p-gutter-sm rounded bg-success-container text-on-success-container font-body text-body-sm">
+        Reset request submitted. Check your hospital email or contact IT/Admin for a temporary password.
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+        <button type="button" onclick="closeResetModal()" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface font-label text-label-lg cursor-pointer">Cancel</button>
+        <button type="button" onclick="sendReset()" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container cursor-pointer">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('pwd-icon');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.textContent = show ? 'visibility_off' : 'visibility';
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById('user-id').value.trim();
+      const pwd = document.getElementById('password').value;
+      if (!uid || !pwd) {
+        document.getElementById('auth-error').hidden = false;
+        return;
+      }
+      window.location.href = '../resource-management/ResourceManagement.html';
+    }
+    function openResetModal() {
+      document.getElementById('reset-sent').hidden = true;
+      document.getElementById('reset-modal').hidden = false;
+    }
+    function closeResetModal() {
+      document.getElementById('reset-modal').hidden = true;
+    }
+    function sendReset() {
+      document.getElementById('reset-sent').hidden = false;
+    }
+  </script>
+
+
+</body></html>

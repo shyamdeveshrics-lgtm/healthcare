@@ -90,6 +90,40 @@ export const syncUserOnSignIn = onCall(async (request) => {
     authorized = true;
     active = true;
     department = 'Administration';
+
+    // Idempotently ensure the testing admin has a staff directory record without duplicates
+    const existingStaff = await db.collection('staff').where('email', '==', email).limit(1).get();
+    if (existingStaff.empty) {
+      const adminStaffRef = db.collection('staff').doc('stf-adm-00');
+      staffId = adminStaffRef.id;
+      await adminStaffRef.set(
+        {
+          id: adminStaffRef.id,
+          employeeCode: 'EMP-1000',
+          fullName: displayName || 'Shyam Devesh',
+          email,
+          department: 'Administration',
+          designation: 'Hospital Administrator',
+          role: 'hospital_admin',
+          phone: '',
+          shiftLabel: 'Day (07:00–19:00)',
+          shiftStatus: 'On Duty',
+          employmentStatus: 'Full-time',
+          activeTasksCount: 0,
+          completedTasksCount: 0,
+          active: true,
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+    } else {
+      staffId = existingStaff.docs[0].id;
+      await existingStaff.docs[0].ref.set(
+        { role: 'hospital_admin', active: true, updatedAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+    }
   } else if (userSnap.exists) {
     const existing = userSnap.data()!;
     role = existing.role as UserRole;
