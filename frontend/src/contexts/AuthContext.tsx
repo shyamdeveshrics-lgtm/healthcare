@@ -14,11 +14,9 @@ import {
   type User,
 } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
 import {
   auth,
   db,
-  functions,
   googleProvider,
   isFirebaseConfigured,
   useEmulators,
@@ -32,18 +30,6 @@ import {
   type Permission,
 } from '@/lib/rbac';
 import type { UserProfile, UserRole } from '@/types';
-
-interface SyncUserResponse {
-  authorized: boolean;
-  active: boolean;
-  role: UserRole | null;
-  department?: string;
-  displayName?: string;
-  email?: string;
-  photoURL?: string;
-  staffId?: string | null;
-  message?: string;
-}
 
 interface AuthContextValue {
   firebaseUser: User | null;
@@ -67,19 +53,6 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const DEMO_SESSION_KEY = 'smartcare_demo_profile';
 
-function isFunctionsOfflineError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const code = (err as { code?: string }).code || '';
-  const msg = (err as { message?: string }).message || '';
-  return (
-    code.includes('unavailable') ||
-    code.includes('not-found') ||
-    code.includes('internal') ||
-    msg.includes('Failed to fetch') ||
-    msg.includes('ERR_CONNECTION_REFUSED')
-  );
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -91,138 +64,79 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
     setIsUnauthorized(false);
 
+    const userEmail = (user.email || '').toLowerCase().trim();
+
+    // Spark-plan authorization: verify strictly against Firestore `users/{uid}` or pre-provisioned `staff` docs.
+    // Users can never self-assign admin roles; initial hospital_admin must be provisioned via Firebase Console.
     try {
-      const syncFn = httpsCallable<Record<string, never>, SyncUserResponse>(
-        functions,
-        'syncUserOnSignIn'
-      );
-      const result = await syncFn({});
-      const data = result.data;
-
-      if (!data.authorized || !data.active || !data.role) {
-        setUserProfile(null);
-        setIsUnauthorized(true);
-        return;
-      }
-
-      setUserProfile({
-        id: user.uid,
-        uid: user.uid,
-        email: data.email || user.email || '',
-        displayName: data.displayName || user.displayName || 'Hospital User',
-        photoURL: data.photoURL || user.photoURL || '',
-        role: data.role,
-        department: data.department || 'Administration',
-        active: true,
-        authorized: true,
-        staffId: data.staffId || undefined,
-      });
-    } catch (err) {
-      if (isFunctionsOfflineError(err) || useEmulators || !isFirebaseConfigured) {
-        const userEmail = (user.email || '').toLowerCase().trim();
-
-        // Fallback when Functions emulator/backend is offline:
-        // 1. Check Firestore `users/{uid}`
-        try {
-          const userSnap = await getDoc(doc(db, 'users', user.uid));
-          if (userSnap.exists()) {
-            const existing = userSnap.data() as UserProfile;
-            if (existing.authorized && existing.active && existing.role) {
-              setUserProfile({ ...existing, id: user.uid, uid: user.uid });
-              return;
-            }
-          }
-        } catch {
-          // Firestore may be offline or rules may deny until profile exists
-        }
-
-        // 2. Check Firestore `staff` collection by verified email
-        if (userEmail) {
-          try {
-            const staffSnap = await getDocs(
-              query(collection(db, 'staff'), where('email', '==', userEmail), limit(1))
-            );
-            if (!staffSnap.empty) {
-              const staffDoc = staffSnap.docs[0];
-              const staffData = staffDoc.data() as {
-                role?: UserRole;
-                active?: boolean;
-                department?: string;
-                fullName?: string;
-              };
-              if (staffData.active !== false && staffData.role) {
-                const staffProfile: UserProfile = {
-                  id: user.uid,
-                  uid: user.uid,
-                  email: userEmail,
-                  displayName: user.displayName || staffData.fullName || 'Hospital Staff',
-                  photoURL: user.photoURL || '',
-                  role: staffData.role,
-                  department: staffData.department || 'Administration',
-                  active: true,
-                  authorized: true,
-                  staffId: staffDoc.id,
-                };
-                setUserProfile(staffProfile);
-                try {
-                  await setDoc(
-                    doc(db, 'users', user.uid),
-                    { ...staffProfile, lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() },
-                    { merge: true }
-                  );
-                } catch {
-                  // Ignore write errors if Firestore rules reject client-side role write
-                }
-                return;
-              }
-            }
-          } catch {
-            // Firestore query failed or offline; continue to configured test admin check
-          }
-        }
-
-        // 3. Check configured testing admin email (VITE_TEST_ADMIN_EMAIL)
-        const testAdminEmail = (import.meta.env.VITE_TEST_ADMIN_EMAIL || '').toLowerCase().trim();
-        const allowLocalAdmin =
-          (testAdminEmail && userEmail === testAdminEmail) ||
-          useEmulators ||
-          !isFirebaseConfigured;
-
-        if (allowLocalAdmin) {
-          const fallbackProfile: UserProfile = {
-            id: user.uid,
-            uid: user.uid,
-            email: user.email || 'admin@smartcare.org',
-            displayName: user.displayName || 'Hospital Administrator',
-            photoURL: user.photoURL || '',
-            role: 'hospital_admin',
-            department: 'Administration',
-            active: true,
-            authorized: true,
-          };
-          setUserProfile(fallbackProfile);
+      const userSnap = await getDoc(doc(db, 'users', user.uid));
+      if (userSnap.exists()) {
+        const existing = userSnap.data() as UserProfile;
+        if (existing.authorized && existing.active && existing.role) {
+          setUserProfile({ ...existing, id: user.uid, uid: user.uid });
           try {
             await setDoc(
               doc(db, 'users', user.uid),
-              { ...fallbackProfile, lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() },
+              { lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() },
               { merge: true }
             );
           } catch {
-            // Ignore write errors if Firestore is offline
+            // Non-blocking login timestamp update
           }
           return;
         }
-
-        setUserProfile(null);
-        setIsUnauthorized(true);
-        return;
       }
-
-      setAuthError(
-        err instanceof Error ? err.message : 'Unable to verify account authorization.'
-      );
-      setUserProfile(null);
+    } catch {
+      // Fall through to staff directory lookup
     }
+
+    if (userEmail) {
+      try {
+        const staffSnap = await getDocs(
+          query(collection(db, 'staff'), where('email', '==', userEmail), limit(1))
+        );
+        if (!staffSnap.empty) {
+          const staffDoc = staffSnap.docs[0];
+          const staffData = staffDoc.data() as {
+            role?: UserRole;
+            active?: boolean;
+            department?: string;
+            fullName?: string;
+          };
+          if (staffData.active !== false && staffData.role) {
+            const staffProfile: UserProfile = {
+              id: user.uid,
+              uid: user.uid,
+              email: userEmail,
+              displayName: user.displayName || staffData.fullName || 'Hospital Staff',
+              photoURL: user.photoURL || '',
+              role: staffData.role,
+              department: staffData.department || 'Administration',
+              active: true,
+              authorized: true,
+              staffId: staffDoc.id,
+            };
+            setUserProfile(staffProfile);
+            try {
+              await setDoc(
+                doc(db, 'users', user.uid),
+                { ...staffProfile, lastLoginAt: serverTimestamp(), updatedAt: serverTimestamp() },
+                { merge: true }
+              );
+            } catch {
+              // Firestore rules may require admin-managed users/{uid} creation
+            }
+            return;
+          }
+        }
+      } catch {
+        // Query denied or failed; deny access below
+      }
+    }
+
+    // Account is not provisioned in Firestore `users` or `staff`
+    setUserProfile(null);
+    setIsUnauthorized(true);
   }, []);
 
   useEffect(() => {

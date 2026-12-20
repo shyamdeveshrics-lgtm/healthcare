@@ -9,8 +9,7 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
-import { db, functions } from '@/firebase/config';
+import { db } from '@/firebase/config';
 import type {
   Bed,
   CleaningChecklistItem,
@@ -23,19 +22,6 @@ import type {
   StaffMember,
   UserRole,
 } from '@/types';
-
-function isFunctionsUnavailableError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const code = (err as { code?: string }).code || '';
-  const msg = (err as { message?: string }).message || '';
-  return (
-    code.includes('unavailable') ||
-    code.includes('not-found') ||
-    code.includes('internal') ||
-    msg.includes('Failed to fetch') ||
-    msg.includes('ERR_CONNECTION_REFUSED')
-  );
-}
 
 export async function createDocument<T extends Record<string, unknown>>(
   collectionName: string,
@@ -101,18 +87,7 @@ export interface AllocateBedPayload {
 }
 
 export async function allocateBed(payload: AllocateBedPayload, actorUid?: string) {
-  try {
-    const fn = httpsCallable<AllocateBedPayload, { admissionId: string; patientId: string; bedCode: string }>(
-      functions,
-      'allocateBedTransaction'
-    );
-    const res = await fn(payload);
-    return res.data;
-  } catch (err) {
-    if (!isFunctionsUnavailableError(err)) throw err;
-
-    // Firestore client-transaction fallback when Cloud Functions emulator is offline
-    return runTransaction(db, async (tx) => {
+  return runTransaction(db, async (tx) => {
       const bedRef = doc(db, 'beds', payload.bedId);
       const bedSnap = await tx.get(bedRef);
       if (!bedSnap.exists()) throw new Error('Bed not found');
@@ -165,21 +140,10 @@ export async function allocateBed(payload: AllocateBedPayload, actorUid?: string
 
       return { admissionId: admissionRef.id, patientId: patientRef.id, bedCode: bed.bedCode };
     });
-  }
 }
 
 export async function dischargePatient(bedId: string, actorUid?: string) {
-  try {
-    const fn = httpsCallable<{ bedId: string }, { cleaningRequestId: string; bedCode: string }>(
-      functions,
-      'dischargePatientTransaction'
-    );
-    const res = await fn({ bedId });
-    return res.data;
-  } catch (err) {
-    if (!isFunctionsUnavailableError(err)) throw err;
-
-    return runTransaction(db, async (tx) => {
+  return runTransaction(db, async (tx) => {
       const bedRef = doc(db, 'beds', bedId);
       const bedSnap = await tx.get(bedRef);
       if (!bedSnap.exists()) throw new Error('Bed not found');
@@ -241,7 +205,6 @@ export async function dischargePatient(bedId: string, actorUid?: string) {
 
       return { cleaningRequestId: cleaningRef.id, bedCode: bed.bedCode };
     });
-  }
 }
 
 export async function verifyCleaning(params: {
@@ -249,17 +212,7 @@ export async function verifyCleaning(params: {
   approved: boolean;
   rejectionReason?: string;
 }, actorUid?: string) {
-  try {
-    const fn = httpsCallable<typeof params, { status: CleaningStatus }>(
-      functions,
-      'verifyCleaningTransaction'
-    );
-    const res = await fn(params);
-    return res.data;
-  } catch (err) {
-    if (!isFunctionsUnavailableError(err)) throw err;
-
-    return runTransaction(db, async (tx) => {
+  return runTransaction(db, async (tx) => {
       const reqRef = doc(db, 'cleaning_requests', params.cleaningRequestId);
       const reqSnap = await tx.get(reqRef);
       if (!reqSnap.exists()) throw new Error('Cleaning request not found');
@@ -282,41 +235,22 @@ export async function verifyCleaning(params: {
 
       return { status: newStatus };
     });
-  }
 }
 
 export async function assignUserRole(uid: string, role: UserRole, authorized: boolean) {
-  try {
-    const fn = httpsCallable<{ uid: string; role: UserRole; authorized: boolean }, { success: boolean }>(
-      functions,
-      'assignUserRole'
-    );
-    const res = await fn({ uid, role, authorized });
-    return res.data;
-  } catch (err) {
-    if (!isFunctionsUnavailableError(err)) throw err;
-    await updateDoc(doc(db, 'users', uid), {
-      role,
-      authorized,
-      active: authorized,
-      updatedAt: serverTimestamp(),
-    });
-    return { success: true };
-  }
+  await updateDoc(doc(db, 'users', uid), {
+    role,
+    authorized,
+    active: authorized,
+    updatedAt: serverTimestamp(),
+  });
+  return { success: true };
 }
 
 export async function revokeAllStaffSessions() {
-  try {
-    const fn = httpsCallable<Record<string, never>, { revokedCount: number }>(
-      functions,
-      'revokeAllStaffSessions'
-    );
-    const res = await fn({});
-    return res.data;
-  } catch (err) {
-    if (!isFunctionsUnavailableError(err)) throw err;
-    return { revokedCount: 0 };
-  }
+  // Force-revoking Firebase Auth refresh tokens requires Firebase Admin SDK (Blaze plan).
+  // On the Spark (free) plan, deactivate accounts in Firestore `users`/`staff` instead.
+  return { revokedCount: 0 };
 }
 
 export async function createCleaningTask(params: {
